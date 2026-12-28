@@ -1,636 +1,261 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Расписание 10А Инж</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
-      --card-border: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-green: #34d399;
-      --accent-amber: #fbbf24;
-      --active-card: rgba(56, 189, 248, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text-main);
-      padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 650px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    header {
-      background: var(--card-bg);
-      padding: 16px;
-      border-radius: 16px;
-      border: 1px solid var(--card-border);
-      text-align: center;
-      position: relative;
-    }
-
-    h1 {
-      font-size: 1.35rem;
-      letter-spacing: -0.5px;
-      margin-bottom: 4px;
-    }
-
-    .clock-row {
-      font-size: 1.25rem;
-      color: var(--accent);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .date-row {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-      text-transform: capitalize;
-    }
-
-    .sync-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 8px;
-      padding: 3px 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 999px;
-    }
-
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-amber);
-      flex-shrink: 0;
-    }
-
-    .sync-dot.synced {
-      background: var(--accent-green);
-    }
-
-    .status-widget {
-      background: linear-gradient(135deg, #1e293b 0%, #172554 100%);
-      padding: 16px 18px;
-      border-radius: 16px;
-      border: 1px solid #2563eb;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-    }
-
-    .status-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    .status-badge.in-lesson { background: rgba(52, 211, 153, 0.2); color: var(--accent-green); }
-    .status-badge.break { background: rgba(251, 191, 36, 0.2); color: var(--accent-amber); }
-    .status-badge.off { background: rgba(148, 163, 184, 0.2); color: var(--text-muted); }
-
-    .status-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-      word-break: break-word;
-    }
-
-    .status-desc {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      line-height: 1.4;
-      word-break: break-word;
-    }
-
-    .countdown {
-      margin-top: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .days-nav {
-      display: flex;
-      gap: 6px;
-      background: var(--card-bg);
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--card-border);
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .days-nav::-webkit-scrollbar {
-      display: none;
-    }
-
-    .day-btn {
-      flex: 1;
-      min-width: 44px;
-      padding: 8px 0;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-weight: 600;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-size: 0.9rem;
-    }
-
-    .day-btn.active {
-      background: var(--accent);
-      color: #090d16;
-      font-weight: 700;
-    }
-
-    .lessons-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .lesson-item {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      transition: all 0.2s ease;
-    }
-
-    .lesson-item.current {
-      border: 1px solid var(--accent-green);
-      background: rgba(52, 211, 153, 0.08);
-    }
-
-    .lesson-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .lesson-num {
-      width: 32px;
-      height: 32px;
-      flex-shrink: 0;
-      background: #0f172a;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .lesson-item.current .lesson-num {
-      background: var(--accent-green);
-      color: #090d16;
-    }
-
-    .lesson-info {
-      min-width: 0;
-    }
-
-    .lesson-name {
-      font-size: 0.95rem;
-      font-weight: 600;
-      margin-bottom: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .lesson-room {
-      font-size: 0.8rem;
-      color: var(--accent);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .lesson-time {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.3;
-      flex-shrink: 0;
-    }
-
-    @media (orientation: landscape) and (max-height: 500px) {
-      body {
-        padding: 8px calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left));
-      }
-      .container {
-        display: grid;
-        grid-template-columns: 1fr 1.2fr;
-        gap: 12px;
-        max-width: 1000px;
-      }
-      .left-col {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .right-col {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        overflow-y: auto;
-        max-height: 88vh;
-        padding-right: 4px;
-      }
-      header { padding: 10px; }
-      h1 { font-size: 1.1rem; }
-      .clock-row { font-size: 1.05rem; }
-      .status-widget { padding: 12px; }
-      .lesson-item { padding: 8px 10px; }
-    }
-
-    @media (max-width: 240px), (max-device-width: 240px) {
-      body {
-        padding: 4px;
-        font-size: 12px;
-      }
-      .container {
-        gap: 8px;
-      }
-      header {
-        padding: 8px 6px;
-        border-radius: 10px;
-      }
-      h1 {
-        font-size: 0.95rem;
-      }
-      .clock-row {
-        font-size: 1rem;
-      }
-      .date-row, .sync-indicator {
-        font-size: 0.65rem;
-      }
-      .status-widget {
-        padding: 10px 8px;
-        border-radius: 10px;
-      }
-      .status-title {
-        font-size: 0.9rem;
-      }
-      .status-desc, .countdown {
-        font-size: 0.75rem;
-      }
-      .days-nav {
-        padding: 3px;
-        gap: 3px;
-      }
-      .day-btn {
-        padding: 5px 0;
-        font-size: 0.75rem;
-        min-width: 28px;
-      }
-      .lesson-item {
-        padding: 6px 8px;
-        border-radius: 8px;
-      }
-      .lesson-num {
-        width: 22px;
-        height: 22px;
-        font-size: 0.75rem;
-        border-radius: 5px;
-      }
-      .lesson-name {
-        font-size: 0.8rem;
-      }
-      .lesson-room, .lesson-time {
-        font-size: 0.7rem;
-      }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#03060c">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Расписание 10 «А» Инж</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-
-<div class="container">
-  <div class="left-col">
-    <header>
-      <h1>10 «А» Инж</h1>
-      <div class="clock-row" id="clock">00:00:00</div>
-      <div class="date-row" id="dateStr">Загрузка...</div>
-      <div class="sync-indicator">
-        <span class="sync-dot" id="syncDot"></span>
-        <span id="syncStatus">Синхронизация...</span>
-      </div>
-    </header>
-
-    <div class="status-widget">
-      <div class="status-badge off" id="statusBadge">Статус</div>
-      <div class="status-title" id="statusTitle">Определение урока...</div>
-      <div class="status-desc" id="statusDesc"></div>
-      <div class="countdown" id="statusCountdown"></div>
+  <!-- Фиксированный нижний слой: фото Земли + тёмный виньетирующий оверлей -->
+  <div class="space-bg" aria-hidden="true">
+    <div class="space-bg__layer" id="spaceBgLayer">
+      <img class="space-bg__img" src="./earth-bg.jpg" alt="" decoding="async" fetchpriority="high">
     </div>
+    <div class="space-bg__vignette"></div>
   </div>
 
-  <div class="right-col">
-    <div class="days-nav" id="daysNav">
-      <button class="day-btn" data-day="1">Пн</button>
-      <button class="day-btn" data-day="2">Вт</button>
-      <button class="day-btn" data-day="3">Ср</button>
-      <button class="day-btn" data-day="4">Чт</button>
-      <button class="day-btn" data-day="5">Пт</button>
-    </div>
+  <div class="app-shell">
+    <div class="container">
+      <div class="left-col">
+        <header class="hero-card">
+          <div class="hero-top">
+            <div class="brand-block">
+              <div class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none">
+                  <ellipse cx="14" cy="14" rx="11.5" ry="5" transform="rotate(-24 14 14)" stroke="currentColor" stroke-width="1.6"/>
+                  <circle cx="22.8" cy="10.2" r="2.1" fill="#38bdf8"/>
+                  <circle cx="14" cy="14" r="2.2" fill="currentColor" opacity="0.85"/>
+                </svg>
+              </div>
+              <div class="brand-text">
+                <span class="eyebrow">ОРБИТА РАСПИСАНИЯ</span>
+                <h1 id="titleBtn">10 «А» Инж</h1>
+              </div>
+            </div>
 
-    <div class="lessons-list" id="lessonsContainer"></div>
-  </div>
-</div>
-
-<script>
-  const bellSchedule = [
-    { num: 1, start: "09:15", end: "09:55" },
-    { num: 2, start: "10:10", end: "10:50" },
-    { num: 3, start: "11:05", end: "11:45" },
-    { num: 4, start: "12:00", end: "12:40" },
-    { num: 5, start: "13:05", end: "13:45" },
-    { num: 6, start: "14:10", end: "14:50" },
-    { num: 7, start: "15:00", end: "15:40" }
-  ];
-
-  const timetable = {
-    1: [
-      { num: 1, name: "История", room: "к.101(кинозал)" },
-      { num: 2, name: "ИВТ", room: "IT A" },
-      { num: 3, name: "ШУ", room: "Конф.зал" },
-      { num: 4, name: "Математика", room: "к.404" },
-      { num: 5, name: "Математика", room: "к.404" },
-      { num: 6, name: "Проектная деят.", room: "—" }
-    ],
-    2: [
-      { num: 1, name: "Физика", room: "к.203" },
-      { num: 2, name: "Физика", room: "к.203" },
-      { num: 3, name: "Английский яз.", room: "к.108" },
-      { num: 4, name: "Узбекский яз.", room: "Конф.зал" },
-      { num: 5, name: "Математика", room: "к.404" },
-      { num: 6, name: "Русский яз. / Лит.", room: "к.104" }
-    ],
-    3: [
-      { num: 1, name: "Узбекский яз.", room: "Конф.зал" },
-      { num: 2, name: "Математика", room: "к.404" },
-      { num: 3, name: "ИВТ", room: "IT A" },
-      { num: 4, name: "ИВТ", room: "IT A" },
-      { num: 5, name: "Русский яз. / Лит.", room: "к.104" },
-      { num: 6, name: "Английский яз.", room: "к.108" }
-    ],
-    4: [
-      { num: 1, name: "Математика", room: "к.404" },
-      { num: 2, name: "Физкультура", room: "Спортзал" },
-      { num: 3, name: "Ораторское иск.", room: "Театр.студ." },
-      { num: 4, name: "Русский яз. / Лит.", room: "к.104" },
-      { num: 5, name: "Математика", room: "к.404" },
-      { num: 6, name: "Проектная деят.", room: "—" },
-      { num: 7, name: "Английский яз.", room: "к.108" }
-    ],
-    5: [
-      { num: 1, name: "Английский яз.", room: "к.108" },
-      { num: 2, name: "Узбекский яз.", room: "Конф.зал" },
-      { num: 3, name: "Физика", room: "к.203" },
-      { num: 4, name: "Физика", room: "к.203" },
-      { num: 5, name: "История", room: "к.101(кинозал)" },
-      { num: 6, name: "НДП", room: "к.303" }
-    ]
-  };
-
-  let serverOffsetMs = 0;
-  let isSynced = false;
-
-  async function syncTashkentTime() {
-    const syncDot = document.getElementById("syncDot");
-    const syncStatus = document.getElementById("syncStatus");
-
-    try {
-      const res = await fetch("https://worldtimeapi.org/api/timezone/Asia/Tashkent", { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP error");
-      const data = await res.json();
-      
-      const serverMs = new Date(data.datetime).getTime();
-      const localMs = Date.now();
-      
-      serverOffsetMs = serverMs - localMs;
-      isSynced = true;
-
-      const diffSec = Math.round(serverOffsetMs / 1000);
-      syncDot.classList.add("synced");
-      syncStatus.innerText = `Ташкент (${diffSec >= 0 ? "+" : ""}${diffSec}с)`;
-    } catch (e) {
-      if (!isSynced) {
-        syncStatus.innerText = "Часы устройства";
-      }
-    }
-  }
-
-  function getActualNow() {
-    return new Date(Date.now() + serverOffsetMs);
-  }
-
-  function parseTimeToSec(tStr) {
-    const [h, m] = tStr.split(":").map(Number);
-    return h * 3600 + m * 60;
-  }
-
-  function formatSec(seconds) {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}м ${s < 10 ? '0' : ''}${s}с`;
-  }
-
-  let nowInit = getActualNow();
-  let dayNum = nowInit.getDay();
-  let selectedDay = (dayNum >= 1 && dayNum <= 5) ? dayNum : 1;
-
-  const dayButtons = document.querySelectorAll(".day-btn");
-  dayButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      selectedDay = parseInt(btn.dataset.day);
-      renderList();
-    });
-  });
-
-  function updateApp() {
-    const now = getActualNow();
-    const curDay = now.getDay();
-    const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-
-    document.getElementById("clock").innerText = now.toLocaleTimeString("ru-RU", { timeZone: "Asia/Tashkent" });
-    document.getElementById("dateStr").innerText = now.toLocaleDateString("ru-RU", {
-      timeZone: "Asia/Tashkent",
-      weekday: "short",
-      day: "numeric",
-      month: "short"
-    });
-
-    const badge = document.getElementById("statusBadge");
-    const title = document.getElementById("statusTitle");
-    const desc = document.getElementById("statusDesc");
-    const countdown = document.getElementById("statusCountdown");
-
-    if (curDay === 0 || curDay === 6) {
-      badge.className = "status-badge off";
-      badge.innerText = "Выходной";
-      title.innerText = "Уроков сегодня нет";
-      desc.innerText = "Отдых до понедельника";
-      countdown.innerText = "";
-      return;
-    }
-
-    const todayLessons = timetable[curDay] || [];
-    const dayBells = todayLessons.map(l => {
-      const bell = bellSchedule.find(b => b.num === l.num);
-      return {
-        ...l,
-        startSec: parseTimeToSec(bell.start),
-        endSec: parseTimeToSec(bell.end),
-        startStr: bell.start,
-        endStr: bell.end
-      };
-    });
-
-    if (!dayBells.length) return;
-
-    const firstLesson = dayBells[0];
-    const lastLesson = dayBells[dayBells.length - 1];
-
-    if (curSec < firstLesson.startSec) {
-      badge.className = "status-badge break";
-      badge.innerText = "Скоро звонок";
-      title.innerText = `1-й: ${firstLesson.name}`;
-      desc.innerText = `${firstLesson.room} • в ${firstLesson.startStr}`;
-      countdown.innerText = `До звонка: ${formatSec(firstLesson.startSec - curSec)}`;
-    } else if (curSec >= lastLesson.endSec) {
-      badge.className = "status-badge off";
-      badge.innerText = "Завершено";
-      title.innerText = "Уроки закончились";
-      desc.innerText = "Хорошего вечера!";
-      countdown.innerText = "";
-    } else {
-      let currentLesson = null;
-      let nextLesson = null;
-
-      for (let i = 0; i < dayBells.length; i++) {
-        const l = dayBells[i];
-        if (curSec >= l.startSec && curSec < l.endSec) {
-          currentLesson = l;
-          nextLesson = dayBells[i + 1] || null;
-          break;
-        }
-      }
-
-      if (currentLesson) {
-        badge.className = "status-badge in-lesson";
-        badge.innerText = "Идёт урок";
-        title.innerText = `${currentLesson.num}. ${currentLesson.name}`;
-        let descText = `${currentLesson.room}`;
-        if (nextLesson) {
-          descText += ` ➔ След: ${nextLesson.name}`;
-        }
-        desc.innerText = descText;
-        countdown.innerText = `До конца: ${formatSec(currentLesson.endSec - curSec)}`;
-      } else {
-        nextLesson = dayBells.find(l => curSec < l.startSec);
-        if (nextLesson) {
-          badge.className = "status-badge break";
-          badge.innerText = "Перемена";
-          title.innerText = `След: ${nextLesson.name}`;
-          desc.innerText = `${nextLesson.room} • Звонок в ${nextLesson.startStr}`;
-          countdown.innerText = `До конца: ${formatSec(nextLesson.startSec - curSec)}`;
-        }
-      }
-    }
-  }
-
-  function renderList() {
-    dayButtons.forEach(btn => {
-      btn.classList.toggle("active", parseInt(btn.dataset.day) === selectedDay);
-    });
-
-    const listContainer = document.getElementById("lessonsContainer");
-    listContainer.innerHTML = "";
-
-    const lessons = timetable[selectedDay] || [];
-    const now = getActualNow();
-    const curDay = now.getDay();
-    const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-
-    lessons.forEach(l => {
-      const bell = bellSchedule.find(b => b.num === l.num);
-      const startSec = parseTimeToSec(bell.start);
-      const endSec = parseTimeToSec(bell.end);
-
-      const item = document.createElement("div");
-      item.className = "lesson-item";
-
-      if (curDay === selectedDay && curSec >= startSec && curSec < endSec) {
-        item.classList.add("current");
-      }
-
-      item.innerHTML = `
-        <div class="lesson-left">
-          <div class="lesson-num">${l.num}</div>
-          <div class="lesson-info">
-            <div class="lesson-name">${l.name}</div>
-            <div class="lesson-room">${l.room}</div>
+            <div class="sync-indicator" id="syncIndicator" title="Источник времени">
+              <span class="sync-dot" id="syncDot"></span>
+              <span id="syncStatus">Синхронизация…</span>
+            </div>
           </div>
+
+          <div class="hero-time-row">
+            <div class="clock-block">
+              <div class="clock-row" id="clock">00:00:00</div>
+              <div class="date-row" id="dateStr">Загрузка…</div>
+            </div>
+
+            <div class="hero-status">
+              <span class="status-badge off" id="statusBadge">Статус</span>
+              <div class="status-title" id="statusTitle">Определение урока…</div>
+              <div class="status-desc" id="statusDesc"></div>
+              <div class="status-meta-row">
+                <span class="status-tz">Asia/Tashkent · UTC+5</span>
+                <span class="source-pill" id="dataSourcePill" hidden></span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="wave-divider" aria-hidden="true">
+          <svg viewBox="0 0 1200 72" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="waveGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+                <stop offset="28%" stop-color="#38bdf8" stop-opacity="0.55"/>
+                <stop offset="68%" stop-color="#60a5fa" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="waveGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#60a5fa" stop-opacity="0"/>
+                <stop offset="35%" stop-color="#60a5fa" stop-opacity="0.32"/>
+                <stop offset="72%" stop-color="#38bdf8" stop-opacity="0.38"/>
+                <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,44 C190,10 380,68 600,34 C820,2 1010,60 1200,26" fill="none" stroke="url(#waveGrad1)" stroke-width="1.6"/>
+            <path d="M0,54 C210,22 410,72 620,40 C835,10 1020,66 1200,36" fill="none" stroke="url(#waveGrad2)" stroke-width="1.2"/>
+            <path d="M0,34 C220,62 430,8 650,36 C860,64 1030,14 1200,42" fill="none" stroke="url(#waveGrad2)" stroke-width="0.9"/>
+          </svg>
         </div>
-        <div class="lesson-time">
-          ${bell.start}<br>${bell.end}
+
+        <section class="telemetry-grid" aria-label="Текущая телеметрия">
+          <article class="telemetry-card" id="teleLessonCard">
+            <div class="tele-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="2.2"/>
+                <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(30 12 12)"/>
+                <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-30 12 12)"/>
+              </svg>
+            </div>
+            <div class="tele-label" id="teleLessonLabel">УРОК</div>
+            <div class="tele-value" id="teleLessonValue">—</div>
+            <div class="tele-sub" id="teleLessonSub">Ожидание…</div>
+          </article>
+
+          <article class="telemetry-card accent" id="teleCountdownCard">
+            <div class="tele-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="13" r="8"/>
+                <path d="M12 9v4l2.8 1.8"/>
+                <path d="M9.5 2.5h5"/>
+              </svg>
+            </div>
+            <div class="tele-label" id="teleTimerLabel">ОТСЧЁТ</div>
+            <div class="tele-value mono" id="statusCountdown">—</div>
+            <div class="tele-sub" id="teleTimerSub">До следующего звонка</div>
+          </article>
+
+          <article class="telemetry-card" id="teleRoomCard">
+            <div class="tele-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="8.5"/>
+                <path d="M3.8 12h16.4"/>
+                <ellipse cx="12" cy="12" rx="4" ry="8.5"/>
+              </svg>
+            </div>
+            <div class="tele-label" id="teleRoomLabel">КАБИНЕТ</div>
+            <div class="tele-value" id="teleRoomValue">—</div>
+            <div class="tele-sub" id="teleRoomSub">Локация занятия</div>
+          </article>
+        </section>
+      </div>
+
+      <div class="right-col">
+        <div class="schedule-head">
+          <div class="schedule-caption">
+            <span class="caption-line" aria-hidden="true"></span>
+            <span id="selectedDayLabel">РАСПИСАНИЕ ДНЯ</span>
+          </div>
+          <nav class="days-nav" id="daysNav" aria-label="Дни недели">
+            <button type="button" class="day-btn" data-day="1">Пн</button>
+            <button type="button" class="day-btn" data-day="2">Вт</button>
+            <button type="button" class="day-btn" data-day="3">Ср</button>
+            <button type="button" class="day-btn" data-day="4">Чт</button>
+            <button type="button" class="day-btn" data-day="5">Пт</button>
+          </nav>
         </div>
-      `;
-      listContainer.appendChild(item);
-    });
-  }
 
-  syncTashkentTime();
-  setInterval(syncTashkentTime, 15 * 60 * 1000);
+        <div class="day-note-banner" id="dayNoteBanner" hidden>
+          <span class="day-note-tag">ЗАМЕТКА / ДЗ</span>
+          <p class="day-note-text" id="dayNoteText"></p>
+        </div>
 
-  renderList();
-  updateApp();
-  setInterval(updateApp, 1000);
-</script>
+        <div class="lessons-list" id="lessonsContainer" aria-live="polite"></div>
 
+        <section class="root-panel" id="rootPanel" hidden aria-label="Скрытая панель редактирования">
+          <div class="root-header">
+            <div class="root-title-wrap">
+              <strong>Режим рута</strong>
+              <span class="root-day-chip" id="rootDayChip">Понедельник</span>
+            </div>
+            <button type="button" class="btn-ghost" id="closeRootBtn">Закрыть</button>
+          </div>
+
+          <div class="root-tabs" role="tablist">
+            <button type="button" class="root-tab active" data-tab="lessons" role="tab" aria-selected="true">Уроки</button>
+            <button type="button" class="root-tab" data-tab="bells" role="tab" aria-selected="false">Звонки</button>
+            <button type="button" class="root-tab" data-tab="sync" role="tab" aria-selected="false">JSON / Общий</button>
+          </div>
+
+          <div class="root-tab-pane" data-pane="lessons">
+            <label class="root-field-label" for="dayNoteInput">Заметка / ДЗ на выбранный день</label>
+            <textarea id="dayNoteInput" class="root-textarea" rows="2" placeholder="Например: Контрольная по физике, принести циркуль"></textarea>
+
+            <div class="root-editor-list" id="rootEditor"></div>
+
+            <div class="root-actions">
+              <button type="button" class="btn-secondary" id="addLessonBtn">+ Урок</button>
+              <button type="button" class="btn-primary" id="saveRootBtn">Сохранить</button>
+            </div>
+          </div>
+
+          <div class="root-tab-pane" data-pane="bells" hidden>
+            <div class="root-editor-list" id="bellsEditor"></div>
+            <div class="root-actions">
+              <button type="button" class="btn-secondary" id="addBellBtn">+ Звонок</button>
+              <button type="button" class="btn-primary" id="saveBellsBtn">Сохранить звонки</button>
+            </div>
+          </div>
+
+          <div class="root-tab-pane" data-pane="sync" hidden>
+            <div class="sync-section">
+              <div class="root-field-label">Локальный экспорт и импорт (для чата класса)</div>
+              <div class="root-actions">
+                <button type="button" class="btn-secondary" id="exportJsonBtn">Скачать JSON</button>
+                <button type="button" class="btn-secondary" id="copyJsonBtn">Скопировать JSON</button>
+                <button type="button" class="btn-secondary" id="importJsonBtn">Импорт JSON</button>
+                <input type="file" id="importJsonFile" accept="application/json,.json" hidden>
+              </div>
+              <textarea id="jsonTransferBox" class="root-textarea mono" rows="4" placeholder="Можно вставить JSON сюда и нажать «Применить текст JSON»"></textarea>
+              <div class="root-actions">
+                <button type="button" class="btn-secondary" id="applyJsonTextBtn">Применить текст JSON</button>
+                <button type="button" class="btn-danger" id="resetRootBtn">Сбросить к дефолту</button>
+              </div>
+            </div>
+
+            <div class="sync-section">
+              <div class="root-field-label">Общее расписание (из config.js)</div>
+              <p class="root-hint" id="remoteStatusText"></p>
+              <label class="root-field-label" for="remoteTokenInput">Токен записи (хранится только в этом браузере)</label>
+              <div class="token-row">
+                <input type="password" id="remoteTokenInput" autocomplete="off" placeholder="GitHub PAT / Bearer / API key">
+                <button type="button" class="btn-secondary" id="saveTokenBtn">Запомнить</button>
+              </div>
+              <div class="root-actions">
+                <button type="button" class="btn-secondary" id="pullRemoteBtn">Загрузить с сервера</button>
+                <button type="button" class="btn-primary" id="pushRemoteBtn">Опубликовать для всех</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="root-toast" id="rootToast" role="status" aria-live="polite" hidden></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="wave-divider bottom-wave" aria-hidden="true">
+      <svg viewBox="0 0 1200 56" preserveAspectRatio="none">
+        <path d="M0,26 C240,56 440,2 660,30 C880,58 1040,12 1200,32" fill="none" stroke="url(#waveGrad1)" stroke-width="1.3"/>
+        <path d="M0,38 C260,8 460,52 680,24 C900,-2 1060,44 1200,20" fill="none" stroke="url(#waveGrad2)" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Скрытая модалка входа по PIN -->
+  <div class="modal-backdrop" id="pinModal" hidden role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <form class="pin-modal" id="pinForm" novalidate>
+      <div class="pin-modal-head">
+        <h2 id="pinModalTitle">Доступ к редактированию</h2>
+        <button type="button" class="btn-icon" id="pinCancelX" aria-label="Закрыть">✕</button>
+      </div>
+      <p class="pin-modal-desc">Введите PIN-код для открытия редактора расписания.</p>
+      <input
+        type="password"
+        id="pinInput"
+        class="pin-input"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="PIN-код"
+      >
+      <div class="pin-error" id="pinError" role="alert" hidden>Неверный PIN-код</div>
+      <div class="pin-modal-actions">
+        <button type="button" class="btn-ghost" id="pinCancelBtn">Отмена</button>
+        <button type="submit" class="btn-primary">Войти</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
-
-
