@@ -831,7 +831,7 @@
 
   el.titleBtn.addEventListener("click", () => {
     const now = Date.now();
-    tapTimestamps = tapTimestamps.filter((t) => now - t < 2200);
+    tapTimestamps = tapTimestamps.filter((t) => now - t < 3000);
     tapTimestamps.push(now);
     if (tapTimestamps.length >= 5) {
       tapTimestamps = [];
@@ -850,7 +850,7 @@
 
   el.pinForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (el.pinInput.value === ROOT_PIN) {
+    if (el.pinInput.value.trim() === ROOT_PIN) {
       closePinModal();
       openRootPanel();
     } else {

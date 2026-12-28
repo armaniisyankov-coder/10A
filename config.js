@@ -28,12 +28,12 @@ window.APP_CONFIG = {
   // Совет: НЕ клади секретные токены записи (writeToken / PAT) прямо в публичный репозиторий GitHub Pages.
   // Токен записи можно вводить только на своём устройстве в рут-режиме (вкладка «Общий доступ») — он хранится локально в браузере.
   remote: {
-    provider: "none",
+    provider: "gist",
     readUrl: "",
     writeUrl: "",
     writeMethod: "PUT",
     // Для provider: "gist"
-    gistId: "",
+    gistId: "d405744028da23964c350d592ae8065d",
     gistFilename: "schedule-10a.json",
     // Дополнительные заголовки, если нужны (например, Supabase apikey / Prefer)
     headers: {},
