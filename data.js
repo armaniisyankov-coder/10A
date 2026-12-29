@@ -45,7 +45,7 @@ window.DEFAULT_DATA = {
       { num: 3, name: "Ораторское иск.", room: "Театр.студ.", note: "", isReplacement: false },
       { num: 4, name: "Русский яз. / Лит.", room: "к.104", note: "", isReplacement: false },
       { num: 5, name: "Математика", room: "к.404", note: "", isReplacement: false },
-      { num: 6, name: "Проектная деят.", room: "—", note: "", isReplacement: false },
+      { num: 6, name: "Проектная деят.", room: "IThub", note: "", isReplacement: false },
       { num: 7, name: "Английский яз.", room: "к.108", note: "", isReplacement: false }
     ],
     5: [
