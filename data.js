@@ -21,7 +21,7 @@ window.DEFAULT_DATA = {
       { num: 3, name: "ШУ", room: "Конф.зал", note: "", isReplacement: false },
       { num: 4, name: "Математика", room: "к.404", note: "", isReplacement: false },
       { num: 5, name: "Математика", room: "к.404", note: "", isReplacement: false },
-      { num: 6, name: "Проектная деят.", room: "—", note: "", isReplacement: false }
+      { num: 6, name: "Проектная деят.", room: "IThub", note: "", isReplacement: false }
     ],
     2: [
       { num: 1, name: "Физика", room: "к.203", note: "", isReplacement: false },
